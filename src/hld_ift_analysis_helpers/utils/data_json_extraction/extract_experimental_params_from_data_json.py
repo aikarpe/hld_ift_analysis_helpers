@@ -86,7 +86,7 @@ for p in file_path:
             data_dict = json.load(f)
         json_path = json_tree(data_dict)
         print(json_path)
-        k = input("....enter....")
+        #k = input("....enter....")
         zz = sorted(list(set(json_path)))
         zz = list(map(lambda x: re.sub("__index__", "_i_", x), zz))
         #zx = list(map(lambda x: re.sub("\\/", "\\\\", x), 

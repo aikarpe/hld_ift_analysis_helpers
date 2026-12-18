@@ -4,40 +4,40 @@
 #import sys 
 #sys.path.append("D:/projects/HLD_parameter_determination/hld_ift_analysis_helpers/scripts")
 
-print("111111111111111111_")
+#remove> print("111111111111111111_")
 
 import os
 import re
 
-print("111111111111111111__")
+#remove> print("111111111111111111__")
 import numpy as np
-print("111111111111111111___")
+#remove> print("111111111111111111___")
 import matplotlib.pyplot as plt
 
-print("111111111111111111____")
-print("here we are dazed and confused")
+#remove> print("111111111111111111____")
+#remove> print("here we are dazed and confused")
 
 import skimage as ski
 from skimage.color import rgb2gray
 from skimage.io import imread,imsave
 
-print("111111111111111111_5")
+#remove> print("111111111111111111_5")
 from scipy import ndimage as ndi
 from skimage.draw import ellipse
 from skimage.measure import label, regionprops, regionprops_table
 from skimage.transform import rotate
 import pandas as pd
-print("111111111111111111_6")
+#remove> print("111111111111111111_6")
 from math import pi
-print("111111111111111111")
+#remove> print("111111111111111111")
 from hld_ift_analysis_helpers.collect_files_folders import collect_images
-print("111111111111111111")
+#remove> print("111111111111111111")
 from hld_ift_analysis_helpers.locations import montage_name__experiment
-print("111111111111111111")
+#remove> print("111111111111111111")
 from functools import reduce
 # ================================================================================
 #                                                           needle roi 
-print("22222222222222www1")
+#remove> print("22222222222222www1")
 
 #> def needle(im, width = 0):
 #>     """
@@ -152,7 +152,7 @@ def needle(im, width = 0):
 #                                                            path manipulation
 #                                                            to extract process variables 
 #                                                            of HLD_IFT scan 
-print("22222222222222www1")
+#remove> print("22222222222222www1")
 
 def path_split(path, n = 1):
     out = os.path.split(path)
@@ -181,7 +181,7 @@ def image_name(path):
 def image_index(path):
     return int(re.sub("\\..*", "", image_name(path)))
 
-print("22222222222222www1")
+#remove> print("22222222222222www1")
 
 # ================================================================================
 #                                                            montage mechanics
@@ -253,16 +253,26 @@ def collect_images_to_dataframe(root):
     im_data['image_index']          = list(map(image_index      , im_data['path']))
     return im_data
 
-def find_needle_pos(path, width):
+#def find_needle_pos(path, width):
+#    if os.path.exists(path):
+#        return needle(imread(path, as_gray = True), width = width)
+#    else:
+#        return {"start": 0}
+#
+def find_needle_pos(path, width = 0):
     if os.path.exists(path):
+        print("image located")
         return needle(imread(path, as_gray = True), width = width)
     else:
-        return {"start": 0}
+        print("image not there")
+        return {"start": -1, "width": -1, "center": -1}
+
 
 
 # ===============================================
 # montages to make
-print("22222222222222www1")
+#remove> print("22222222222222www1")
+
 def conditional_reverse(status):
     """ 
         fn reverses list if status == TRUE, otherwise 
@@ -392,11 +402,16 @@ def make_montage_of_experiment_df(im_data, i_start = 1, n_images = 5, roi_width 
     #>>>
 
 
-    for p,im in zip(temp['montage_path'], temp['montage']):
-        montage_path = p if output_path == "" else output_path
+    dict_out = dict()
+    for p,im,exp in zip(temp['montage_path'], temp['montage'], temp['experiment']):
+        #montage_path = p if output_path == "" else output_path
+        montage_path = p if output_path == "" else os.path.join(output_path, p)
         print(type(im))
         print(f'... saving {montage_path}')
         imsave(montage_path, ski.util.img_as_ubyte(im))
+        dict_out[exp] = montage_path
+
+    return dict_out
 
 def make_montage_of_experiment(root, i_start = 1, n_images = 5, roi_width = 200, test = 5, output_path = "", reverse_measurement_order = False, reverse_scan_order = False, transpose_scan_measurement = False, roi_start = -1):
     im_data = collect_images_to_dataframe(root)
@@ -408,4 +423,111 @@ def make_montage_of_experiment_csv(csv_path, i_start = 1, n_images = 5, roi_widt
     make_montage_of_experiment_df(im_data, i_start = i_start, n_images = n_images , roi_width = roi_width, test = test, output_path = output_path, reverse_measurement_order = reverse_measurement_order, reverse_scan_order = reverse_scan_order, transpose_scan_measurement = transpose_scan_measurement, roi_start = roi_start)
     print(f'... done making montage from `{csv_path}`')
 
-print("222333333333333331")
+#remove> print("222333333333333331")
+
+def translate_OIW(image_data, translate_dict):
+    """
+    translate_dict =   {
+    "exp_name_raw_1": {
+      "scan": {
+        "conc_0.00000": ["scan_001"],
+        "conc_1.00000": ["scan_002"]
+      },
+      "experiment": ["exp_name_out"]
+    },
+    "exp_name_raw_2": {
+      "scan": {
+        "conc_0.00000": ["scan_003"],
+        "conc_1.00000": ["scan_004"]
+      },
+      "experiment": ["exp_name_out"]
+    },
+    "exp_name_raw_3": {
+      "scan": {
+        "conc_0.00000": ["scan_005"],
+        "conc_1.00000": ["scan_006"]
+      },
+      "experiment": ["exp_name_out"]
+    },
+    "measurement": {
+      "scan_001": ["conc_0.00000"],
+      "scan_002": ["conc_0.12500"],
+      "scan_003": ["conc_0.25000"],
+      "scan_004": ["conc_0.37500"],
+      "scan_005": ["conc_0.50000"],
+      "scan_006": ["conc_0.62500"],
+      "scan_007": ["conc_0.75000"],
+      "scan_008": ["conc_0.87500"],
+      "scan_009": ["conc_1.00000"]
+    }
+ 
+    """
+    modify_exp  =  lambda exp:       translate_dict[exp]["experiment"]
+    modify_conc =  lambda scan:      translate_dict["measurement"][scan]
+    modify_scan =  lambda exp, conc: translate_dict[exp]["scan"][conc]
+
+    dfh = image_data.head()
+    for xxx in list(dfh):
+        print(xxx)
+        print(dfh[xxx])
+        print("")
+
+    exp_old = image_data['experiment'].tolist()
+    scan_old = image_data['scan'].tolist()
+    conc_old = list(map(lambda x: f'conc_{x}', image_data['concentration'].tolist()))
+
+    print('experiment')
+    print(exp_old)
+
+    image_data['experiment'] = list(map(modify_exp, exp_old))
+    image_data['concentration'] = list(map(lambda x: re.sub("conc_", "", x), list(map(modify_conc, scan_old))))
+    image_data['scan'] = list(map(modify_scan, exp_old, conc_old))
+ 
+def make_montage_of_experiment_OIW(list_of_roots, translate_dict, i_start = 1, n_images = 5, roi_width = 200, test = 5, output_path = "", reverse_measurement_order = False, reverse_scan_order = False, transpose_scan_measurement = False, roi_start = -1): 
+    
+    collection = []
+    for p in list_of_roots: 
+        collection.append(collect_images_to_dataframe(p))
+    
+    roi_x_start_lst = roi_start if type(roi_start) == list and len(roi_start) == len(list_of_roots) else [-1 for x in range(len(list_of_roots))]
+    
+    for item,x_st in zip(collection,roi_x_start_lst):
+        number_to_try = 5
+        images = item['path']
+        index = 0
+        while x_st < 0 and index < number_to_try:
+            out = find_needle_pos(images[index])
+            x_st = out['center'] - roi_width // 2
+            index += 1
+    
+        item['roi_x_start'] = x_st
+    
+    
+    images_df = pd.concat(collection, axis=0, ignore_index=True)
+    
+    #translate_parameter_values in images_df
+    translate_OIW(images_df, translate_dict)
+
+    print("===========================================================================")
+    print("===========================================================================")
+    print("===========================================================================")
+
+    for xxx in list(images_df):
+        print(xxx)
+        print(images_df[xxx])
+        print("")
+
+    
+    make_montage_of_experiment_df(
+                            images_df,
+                            i_start = i_start,
+                            n_images = n_images,
+                            roi_width = roi_width,
+                            test = test,
+                            output_path = output_path,
+                            reverse_measurement_order = reverse_measurement_order,
+                            reverse_scan_order = reverse_scan_order,
+                            transpose_scan_measurement = transpose_scan_measurement,
+                            roi_start = -1)
+
+
